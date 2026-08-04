@@ -1,0 +1,56 @@
+from enum import Enum
+
+
+class TossDecision(str, Enum):
+    BAT = "bat"
+    FIELD = "field"
+
+
+class ResultType(str, Enum):
+    RUNS = "runs"
+    WICKETS = "wickets"
+    TIE = "tie"
+    NO_RESULT = "no_result"
+
+
+class DismissalKind(str, Enum):
+    BOWLED = "bowled"
+    CAUGHT = "caught"
+    LBW = "lbw"
+    RUN_OUT = "run out"
+    STUMPED = "stumped"
+    HIT_WICKET = "hit wicket"
+    CAUGHT_AND_BOWLED = "caught and bowled"
+    RETIRED_HURT = "retired hurt"
+    RETIRED_OUT = "retired out"
+    HANDLED_THE_BALL = "handled the ball"
+    HIT_THE_BALL_TWICE = "hit the ball twice"
+    OBSTRUCTING_THE_FIELD = "obstructing the field"
+    TIMED_OUT = "timed out"
+
+    @property
+    def is_bowler_wicket(self) -> bool:
+        """
+        Returns True if this dismissal is credited to the bowler.
+        """
+
+        return self not in {
+            DismissalKind.RUN_OUT,
+            DismissalKind.RETIRED_HURT,
+            DismissalKind.RETIRED_OUT,
+            DismissalKind.OBSTRUCTING_THE_FIELD,
+            DismissalKind.TIMED_OUT,
+        }
+
+    @property
+    def requires_fielder(self) -> bool:
+        """
+        Returns True if the dismissal involves one or more fielders.
+        """
+
+        return self in {
+            DismissalKind.CAUGHT,
+            DismissalKind.RUN_OUT,
+            DismissalKind.STUMPED,
+            DismissalKind.CAUGHT_AND_BOWLED,
+        }

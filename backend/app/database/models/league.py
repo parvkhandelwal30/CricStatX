@@ -1,0 +1,21 @@
+from sqlalchemy import String
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.database.base import Base
+from app.database.mixins import IDMixin, TimestampMixin
+
+
+class League(IDMixin, TimestampMixin, Base):
+    __tablename__ = "leagues"
+
+    name: Mapped[str] = mapped_column(
+        String(100),
+        unique=True,
+        nullable=False,
+    )
+
+    seasons = relationship(
+        "Season",
+        back_populates="league",
+        cascade="all, delete-orphan",
+    )

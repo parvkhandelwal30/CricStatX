@@ -1,0 +1,112 @@
+from datetime import date
+
+from sqlalchemy import Date, Enum, ForeignKey, Integer
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.database.base import Base
+from app.database.enums import ResultType, TossDecision
+from app.database.mixins import IDMixin, TimestampMixin
+
+
+class Match(IDMixin, TimestampMixin, Base):
+    __tablename__ = "matches"
+
+    season_id: Mapped[int] = mapped_column(
+        ForeignKey("seasons.id"),
+        nullable=False,
+        index=True,
+    )
+
+    venue_id: Mapped[int] = mapped_column(
+        ForeignKey("venues.id"),
+        nullable=False,
+        index=True,
+    )
+
+    team1_id: Mapped[int] = mapped_column(
+        ForeignKey("teams.id"),
+        nullable=False,
+    )
+
+    team2_id: Mapped[int] = mapped_column(
+        ForeignKey("teams.id"),
+        nullable=False,
+    )
+
+    match_date: Mapped[date] = mapped_column(
+        Date,
+        nullable=False,
+        index=True,
+    )
+
+    match_number: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+    )
+
+    toss_winner_id: Mapped[int] = mapped_column(
+        ForeignKey("teams.id"),
+        nullable=False,
+    )
+
+    toss_decision: Mapped[TossDecision] = mapped_column(
+        Enum(
+            TossDecision,
+            name="toss_decision_enum",
+        ),
+    nullable=False,
+    )
+
+    winner_id: Mapped[int | None] = mapped_column(
+        ForeignKey("teams.id"),
+        nullable=True,
+    )
+
+    result_type: Mapped[ResultType | None] = mapped_column(
+        Enum(
+            ResultType,
+            name="result_type_enum",
+        ),
+    nullable=True,
+    )
+
+    result_margin: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True,
+    )
+
+    player_of_match_id: Mapped[int | None] = mapped_column(
+        ForeignKey("players.id"),
+        nullable=True,
+    )
+
+    season = relationship("Season")
+
+    venue = relationship("Venue")
+
+    team1 = relationship(
+        "Team",
+        foreign_keys=[team1_id],
+    )
+
+    team2 = relationship(
+        "Team",
+        foreign_keys=[team2_id],
+    )
+
+    toss_winner = relationship(
+        "Team",
+        foreign_keys=[toss_winner_id],
+    )
+
+    winner = relationship(
+        "Team",
+        foreign_keys=[winner_id],
+    )
+    innings = relationship(
+        "Innings",
+        back_populates="match",
+        cascade="all, delete-orphan",
+    )
+
+    player_of_match = relationship("Player")
