@@ -54,3 +54,30 @@ class DismissalKind(str, Enum):
             DismissalKind.STUMPED,
             DismissalKind.CAUGHT_AND_BOWLED,
         }
+        
+class MatchResult(str, Enum):
+    """
+    Possible outcomes of a cricket match when there is no winner.
+    """
+
+    TIE = "tie"
+    DRAW = "draw"
+    NO_RESULT = "no result"
+
+
+class OutcomeMethod(str, Enum):
+    """
+    Method used to decide the match outcome.
+    """
+
+    DLS = "DLS"
+    DL = "D/L"
+    VJD = "VJD"
+
+class TossDecision(str, Enum):
+    """
+    Decision taken by the toss-winning team.
+    """
+
+    BAT = "bat"
+    FIELD = "field"

@@ -17,7 +17,6 @@ class MatchParser:
     """
 
     def __init__(self) -> None:
-
         self.meta_parser = MetaParser()
         self.info_parser = InfoParser()
         self.innings_parser = InningsParser()
@@ -26,14 +25,13 @@ class MatchParser:
         self,
         document: dict[str, Any],
     ) -> Match:
+        """
+        Parse an entire Cricsheet match document.
+        """
 
-        meta = self.meta_parser.parse(
-            document[META]
-        )
+        meta = self.meta_parser.parse(document[META])
 
-        info = self.info_parser.parse(
-            document[INFO]
-        )
+        info = self.info_parser.parse(document[INFO])
 
         innings = tuple(
             self.innings_parser.parse(inning)

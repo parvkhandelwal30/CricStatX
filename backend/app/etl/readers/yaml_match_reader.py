@@ -4,26 +4,26 @@ from typing import Any
 import yaml
 
 from app.etl.logging.logger import logger
+from app.etl.readers.base_match_reader import BaseMatchReader
 
 
-class YamlMatchReader:
+class YamlMatchReader(BaseMatchReader):
     """
     Reads a Cricsheet YAML file and returns the parsed document.
     """
 
-    def read(self, file_path: Path) -> dict[str, Any]:
+    def read(
+        self,
+        file_path: Path,
+    ) -> dict[str, Any]:
         """
         Read and parse a YAML match file.
 
         Args:
-            file_path: Path to the YAML file.
+            file_path: Path to the YAML match file.
 
         Returns:
-            Parsed YAML document.
-
-        Raises:
-            FileNotFoundError
-            yaml.YAMLError
+            Parsed YAML document as a dictionary.
         """
 
         logger.info("Reading YAML file: %s", file_path)
