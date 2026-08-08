@@ -9,6 +9,10 @@ from app.database.mixins import IDMixin, TimestampMixin
 
 
 class Match(IDMixin, TimestampMixin, Base):
+    """
+    Represents a single cricket match.
+    """
+
     __tablename__ = "matches"
 
     season_id: Mapped[int] = mapped_column(
@@ -26,11 +30,13 @@ class Match(IDMixin, TimestampMixin, Base):
     team1_id: Mapped[int] = mapped_column(
         ForeignKey("teams.id"),
         nullable=False,
+        index=True,
     )
 
     team2_id: Mapped[int] = mapped_column(
         ForeignKey("teams.id"),
         nullable=False,
+        index=True,
     )
 
     match_date: Mapped[date] = mapped_column(
@@ -39,14 +45,15 @@ class Match(IDMixin, TimestampMixin, Base):
         index=True,
     )
 
-    match_number: Mapped[int] = mapped_column(
+    match_number: Mapped[int | None] = mapped_column(
         Integer,
-        nullable=False,
+        nullable=True,
     )
 
     toss_winner_id: Mapped[int] = mapped_column(
         ForeignKey("teams.id"),
         nullable=False,
+        index=True,
     )
 
     toss_decision: Mapped[TossDecision] = mapped_column(
@@ -54,12 +61,13 @@ class Match(IDMixin, TimestampMixin, Base):
             TossDecision,
             name="toss_decision_enum",
         ),
-    nullable=False,
+        nullable=False,
     )
 
     winner_id: Mapped[int | None] = mapped_column(
         ForeignKey("teams.id"),
         nullable=True,
+        index=True,
     )
 
     result_type: Mapped[ResultType | None] = mapped_column(
@@ -67,7 +75,7 @@ class Match(IDMixin, TimestampMixin, Base):
             ResultType,
             name="result_type_enum",
         ),
-    nullable=True,
+        nullable=True,
     )
 
     result_margin: Mapped[int | None] = mapped_column(
@@ -78,35 +86,54 @@ class Match(IDMixin, TimestampMixin, Base):
     player_of_match_id: Mapped[int | None] = mapped_column(
         ForeignKey("players.id"),
         nullable=True,
+        index=True,
     )
 
-    season = relationship("Season")
+    # ---------------------------------------------------------
+    # Relationships
+    # ---------------------------------------------------------
 
-    venue = relationship("Venue")
+    season = relationship(
+        "Season",
+        back_populates="matches",
+    )
+
+    venue = relationship(
+        "Venue",
+        back_populates="matches",   
+    )
 
     team1 = relationship(
         "Team",
         foreign_keys=[team1_id],
+        back_populates="team1_matches",
     )
 
     team2 = relationship(
         "Team",
         foreign_keys=[team2_id],
+        back_populates="team2_matches",
     )
 
     toss_winner = relationship(
         "Team",
         foreign_keys=[toss_winner_id],
+        back_populates="toss_wins",
     )
 
     winner = relationship(
         "Team",
         foreign_keys=[winner_id],
+        back_populates="match_wins",
     )
+
+    player_of_match = relationship(
+        "Player",
+        foreign_keys=[player_of_match_id],
+    )
+
     innings = relationship(
         "Innings",
         back_populates="match",
         cascade="all, delete-orphan",
     )
-
-    player_of_match = relationship("Player")

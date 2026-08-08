@@ -1,17 +1,18 @@
-from sqlalchemy import Enum, ForeignKey
+from sqlalchemy import Boolean, Enum, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base
+from app.database.enums import DismissalKind
 from app.database.mixins import IDMixin, TimestampMixin
-from app.enums.dismissal_kind import DismissalKind
+
 
 class DeliveryWicket(IDMixin, TimestampMixin, Base):
+    """
+    Represents a wicket that occurred on a delivery.
+    """
+
     __tablename__ = "delivery_wickets"
 
-    is_bowler_wicket: Mapped[bool] = mapped_column(
-        nullable=False,
-    )
-    
     delivery_id: Mapped[int] = mapped_column(
         ForeignKey("deliveries.id"),
         nullable=False,
@@ -33,17 +34,27 @@ class DeliveryWicket(IDMixin, TimestampMixin, Base):
         nullable=False,
     )
 
-    delivery: Mapped["Delivery"] = relationship(
-        "Delivery",
-        back_populates="wickets",
-    )   
-
-    player_out: Mapped["Player"] = relationship(
-        "Player",
-        foreign_keys=[player_out_id],
+    is_bowler_wicket: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
     )
 
-    fielders: Mapped[list["DeliveryFielder"]] = relationship(
+    # ---------------------------------------------------------
+    # Relationships
+    # ---------------------------------------------------------
+
+    delivery = relationship(
+        "Delivery",
+        back_populates="wickets",
+    )
+
+    player_out = relationship(
+        "Player",
+        foreign_keys=[player_out_id],
+        back_populates="wickets",
+    )
+
+    fielders = relationship(
         "DeliveryFielder",
         back_populates="delivery_wicket",
         cascade="all, delete-orphan",

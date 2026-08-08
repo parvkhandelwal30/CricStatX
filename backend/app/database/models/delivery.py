@@ -16,7 +16,12 @@ from app.database.mixins import (
     TimestampMixin,
 )
 
+
 class Delivery(IDMixin, TimestampMixin, Base):
+    """
+    Represents a single delivery (ball) in an innings.
+    """
+
     __tablename__ = "deliveries"
 
     __table_args__ = (
@@ -26,6 +31,7 @@ class Delivery(IDMixin, TimestampMixin, Base):
             name="uq_innings_ball_number",
         ),
     )
+
     innings_id: Mapped[int] = mapped_column(
         ForeignKey("innings.id"),
         nullable=False,
@@ -49,7 +55,7 @@ class Delivery(IDMixin, TimestampMixin, Base):
         nullable=False,
         index=True,
     )
-    
+
     ball_number: Mapped[int] = mapped_column(
         Integer,
         nullable=False,
@@ -59,13 +65,14 @@ class Delivery(IDMixin, TimestampMixin, Base):
     over_number: Mapped[int] = mapped_column(
         Integer,
         nullable=False,
+        index=True,
     )
 
     ball_in_over: Mapped[int] = mapped_column(
         Integer,
         nullable=False,
     )
-    
+
     batter_runs: Mapped[int] = mapped_column(
         Integer,
         nullable=False,
@@ -107,12 +114,17 @@ class Delivery(IDMixin, TimestampMixin, Base):
         nullable=False,
         default=0,
     )
-    
+
     is_legal_delivery: Mapped[bool] = mapped_column(
         Boolean,
         nullable=False,
         default=True,
     )
+
+    # ---------------------------------------------------------
+    # Relationships
+    # ---------------------------------------------------------
+
     innings = relationship(
         "Innings",
         back_populates="deliveries",
@@ -121,16 +133,19 @@ class Delivery(IDMixin, TimestampMixin, Base):
     batter = relationship(
         "Player",
         foreign_keys=[batter_id],
+        back_populates="batting_deliveries",
     )
 
     bowler = relationship(
         "Player",
         foreign_keys=[bowler_id],
+        back_populates="bowling_deliveries",
     )
 
     non_striker = relationship(
         "Player",
         foreign_keys=[non_striker_id],
+        back_populates="non_striker_deliveries",
     )
 
     wickets = relationship(

@@ -1,11 +1,15 @@
-from sqlalchemy import ForeignKey, Integer, Numeric
+from sqlalchemy import ForeignKey, Integer, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import UniqueConstraint
+
 from app.database.base import Base
 from app.database.mixins import IDMixin, TimestampMixin
 
 
 class Innings(IDMixin, TimestampMixin, Base):
+    """
+    Represents a single innings within a cricket match.
+    """
+
     __tablename__ = "innings"
 
     __table_args__ = (
@@ -15,6 +19,7 @@ class Innings(IDMixin, TimestampMixin, Base):
             name="uq_match_innings_number",
         ),
     )
+
     match_id: Mapped[int] = mapped_column(
         ForeignKey("matches.id"),
         nullable=False,
@@ -29,11 +34,13 @@ class Innings(IDMixin, TimestampMixin, Base):
     batting_team_id: Mapped[int] = mapped_column(
         ForeignKey("teams.id"),
         nullable=False,
+        index=True,
     )
 
     bowling_team_id: Mapped[int] = mapped_column(
         ForeignKey("teams.id"),
         nullable=False,
+        index=True,
     )
 
     runs: Mapped[int] = mapped_column(
@@ -53,6 +60,10 @@ class Innings(IDMixin, TimestampMixin, Base):
         nullable=False,
         default=0,
     )
+
+    # ---------------------------------------------------------
+    # Relationships
+    # ---------------------------------------------------------
 
     match = relationship(
         "Match",

@@ -6,6 +6,10 @@ from app.database.mixins import IDMixin, TimestampMixin
 
 
 class DeliveryFielder(IDMixin, TimestampMixin, Base):
+    """
+    Represents a fielder involved in a wicket.
+    """
+
     __tablename__ = "delivery_fielders"
 
     delivery_wicket_id: Mapped[int] = mapped_column(
@@ -20,12 +24,18 @@ class DeliveryFielder(IDMixin, TimestampMixin, Base):
         index=True,
     )
 
-    delivery_wicket: Mapped["DeliveryWicket"] = relationship(
+    # ---------------------------------------------------------
+    # Relationships
+    # ---------------------------------------------------------
+
+    delivery_wicket = relationship(
         "DeliveryWicket",
         back_populates="fielders",
     )
 
-    fielder: Mapped["Player"] = relationship(
+    player = relationship(
         "Player",
         foreign_keys=[fielder_id],
+        back_populates="fielding_events",
     )
+    

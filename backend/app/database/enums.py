@@ -74,10 +74,3 @@ class OutcomeMethod(str, Enum):
     DL = "D/L"
     VJD = "VJD"
 
-class TossDecision(str, Enum):
-    """
-    Decision taken by the toss-winning team.
-    """
-
-    BAT = "bat"
-    FIELD = "field"

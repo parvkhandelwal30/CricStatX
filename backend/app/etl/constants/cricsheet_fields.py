@@ -27,9 +27,10 @@ REVISION = "revision"
 
 MATCH_TYPE = "match_type"
 GENDER = "gender"
+SEASON = "season"
+DATES = "dates"
 TEAMS = "teams"
 EVENT = "event"
-DATE = "date"
 VENUE = "venue"
 CITY = "city"
 OFFICIALS = "officials"
@@ -37,6 +38,7 @@ PLAYERS = "players"
 REGISTRY = "registry"
 OUTCOME = "outcome"
 TOSS = "toss"
+PLAYER_OF_MATCH = "player_of_match"
 
 # =============================================================================
 # Outcome
