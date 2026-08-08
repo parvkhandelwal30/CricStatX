@@ -240,13 +240,23 @@ class InningsTransformer(
 
         deliveries: list[Delivery] = []
 
+        delivery_number = 1
+
         for over in source.overs:
+
             for delivery in over.deliveries:
-                deliveries.append(
-                    self._create_delivery(
-                        delivery,
-                    )
-                )
+
+                orm_delivery = self._create_delivery(
+                    delivery,
+            )
+
+            orm_delivery.ball_number = delivery_number
+
+            innings.deliveries.append(
+                orm_delivery,
+            )
+
+            delivery_number += 1
 
         innings.deliveries = deliveries
 
