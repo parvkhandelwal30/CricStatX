@@ -135,8 +135,12 @@ data/output/
 # ------------------------------------------------------------
 # Large Raw Datasets
 # ------------------------------------------------------------
-data/raw/cricksheet/
+data/raw/cricsheet/
 data/raw/register/
+/data/raw/*.zip
+/data/etl_test/
+/data/etl007_test/
+/data/sample_match.json
 
 # Keep sample data
 !data/raw/sample_match.yaml
