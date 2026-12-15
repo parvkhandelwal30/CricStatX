@@ -117,7 +117,6 @@ jobs:
         working-directory: backend
     env:
       DATABASE_URL: postgresql+psycopg://cricstatx_test:cricstatx_test_pw_6d@127.0.0.1:15433/cricstatx_ingest_test
-      database_url: postgresql+psycopg://cricstatx_test:cricstatx_test_pw_6d@127.0.0.1:15433/cricstatx_ingest_test
       CRICSTATX_STAGE6D_PG_URL: postgresql+psycopg://cricstatx_test:cricstatx_test_pw_6d@127.0.0.1:15433/cricstatx_ingest_test
       ENVIRONMENT: test
     steps:
