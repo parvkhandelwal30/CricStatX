@@ -49,7 +49,8 @@ jobs:
             tests/test_analytics_services.py \
             tests/test_analytics_schemas.py \
             tests/test_analytics_api.py \
-            tests/test_etl.py
+            tests/test_etl.py \
+            tests/test_redis_integration.py
 
       - name: Run Mypy type checks
         run: |
@@ -405,6 +406,67 @@ jobs:
               proc.wait(timeout=10)
           print(f"Live PG17 + FastAPI verification passed for source_id={source_id}")
           PY
+
+  redis-rate-limit-integration:
+    name: Redis 7 Rate-Limiting Integration
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7.4-alpine
+        ports:
+          - "16379:6379"
+        options: >-
+          --health-cmd "sh -c 'redis-cli ping 2>/dev/null | grep -q PONG || REDISCLI_AUTH=cricstatx_ci_redis_pw redis-cli ping | grep -q PONG'"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      CI_REDIS_PASSWORD: cricstatx_ci_redis_pw
+      CRICSTATX_TEST_REDIS_URL: redis://:cricstatx_ci_redis_pw@127.0.0.1:16379/0
+      CRICSTATX_REQUIRE_LIVE_REDIS: "1"
+      ENVIRONMENT: test
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements-*.txt
+
+      - name: Install dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Configure Redis test authentication and noeviction policy
+        run: |
+          python - <<'PY'
+          import os
+          import redis
+
+          pw = os.environ["CI_REDIS_PASSWORD"]
+          client = redis.Redis(host="127.0.0.1", port=16379, socket_timeout=5.0)
+          client.config_set("maxmemory", "134217728")
+          client.config_set("maxmemory-policy", "noeviction")
+          client.config_set("requirepass", pw)
+          client.close()
+
+          authed = redis.Redis(host="127.0.0.1", port=16379, password=pw, socket_timeout=5.0)
+          assert authed.ping() is True
+          assert authed.config_get("maxmemory-policy")["maxmemory-policy"] == "noeviction"
+          authed.close()
+          print("Redis 7.4 integration service configured with auth and noeviction policy")
+          PY
+
+      - name: Run live Redis rate-limiting integration tests
+        run: |
+          python -W error -m unittest tests/test_redis_integration.py -v
 
   docker-build-and-smoke:
     name: Docker Build and Health Smoke Test

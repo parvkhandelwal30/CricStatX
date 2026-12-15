@@ -1,7 +1,9 @@
 # Opt-in staging-like API + PostgreSQL 17 stack.
 # Keeps development docker-compose.yml (postgres + pgadmin) completely separate and untouched.
 # Usage:
-#   POSTGRES_PASSWORD=replace_me docker compose -f docker-compose.staging.yml up -d --build
+#   POSTGRES_PASSWORD=replace_with_32plus_urlsafe_chars REDIS_PASSWORD=replace_with_32plus_urlsafe_chars ALLOWED_HOSTS=api.staging.example.com,127.0.0.1 docker compose -f docker-compose.staging.yml up -d --build
+#   (POSTGRES_PASSWORD and REDIS_PASSWORD must be >= 32 characters using only [A-Za-z0-9._~-]; whitespace, quotes, newlines, and URL-reserved chars like @, /, :, #, ? are rejected.)
+#   (Include 127.0.0.1 in ALLOWED_HOSTS for the default container healthcheck, or set API_HEALTHCHECK_HOST to a configured allowed host.)
 # Run migrations against the staging database:
 #   docker compose -f docker-compose.staging.yml exec api alembic upgrade head
 
@@ -14,6 +16,16 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-cricstatx_staging}
       POSTGRES_USER: ${POSTGRES_USER:-cricstatx_staging}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD before starting staging compose}
+    command:
+      - sh
+      - -ec
+      - |
+        bad=$$(printf '%s!' "$$POSTGRES_PASSWORD" | LC_ALL=C tr -d 'A-Za-z0-9._~-')
+        if [ "$${#POSTGRES_PASSWORD}" -lt 32 ] || [ "$$bad" != "!" ]; then
+          echo "Invalid POSTGRES_PASSWORD: must be >= 32 characters using only [A-Za-z0-9._~-]." >&2
+          exit 1
+        fi
+        exec docker-entrypoint.sh postgres
     volumes:
       - cricstatx_staging_postgres_data:/var/lib/postgresql/data
     networks:
@@ -25,6 +37,35 @@ services:
       retries: 10
       start_period: 10s
 
+  redis:
+    image: redis:7.4-alpine
+    container_name: cricstatx-staging-redis
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD before starting staging compose}
+    command:
+      - sh
+      - -ec
+      - |
+        bad=$$(printf '%s!' "$$REDIS_PASSWORD" | LC_ALL=C tr -d 'A-Za-z0-9._~-')
+        if [ "$${#REDIS_PASSWORD}" -lt 32 ] || [ "$$bad" != "!" ]; then
+          echo "Invalid REDIS_PASSWORD: must be >= 32 characters using only [A-Za-z0-9._~-]." >&2
+          exit 1
+        fi
+        umask 077
+        printf 'requirepass %s\nappendonly yes\nsave 60 1\nmaxmemory 256mb\nmaxmemory-policy noeviction\n' "$$REDIS_PASSWORD" >/tmp/redis.conf
+        exec redis-server /tmp/redis.conf
+    volumes:
+      - cricstatx_staging_redis_data:/data
+    networks:
+      - cricstatx-staging-network
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
   api:
     build:
       context: .
@@ -34,20 +75,70 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     environment:
       ENVIRONMENT: ${ENVIRONMENT:-production}
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-cricstatx_staging}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD before starting staging compose}@postgres:5432/${POSTGRES_DB:-cricstatx_staging}
       database_url: postgresql+psycopg://${POSTGRES_USER:-cricstatx_staging}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD before starting staging compose}@postgres:5432/${POSTGRES_DB:-cricstatx_staging}
       CORS_ORIGINS: ${CORS_ORIGINS:-[]}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:?Set ALLOWED_HOSTS before starting staging compose (include 127.0.0.1 for the default healthcheck or set API_HEALTHCHECK_HOST to an allowed host)}
+      API_HEALTHCHECK_HOST: ${API_HEALTHCHECK_HOST:-127.0.0.1}
+      ENABLE_RATE_LIMITING: "true"
+      RATE_LIMIT_BACKEND: redis
+      REDIS_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD before starting staging compose}@redis:6379/0
+      RATE_LIMIT_FAILURE_MODE: ${RATE_LIMIT_FAILURE_MODE:-hybrid_fallback}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       LOG_JSON: ${LOG_JSON:-true}
       DB_STATEMENT_TIMEOUT_MS: ${DB_STATEMENT_TIMEOUT_MS:-15000}
+    command:
+      - sh
+      - -ec
+      - |
+        python - <<'PY'
+        import os, re, sys
+        from urllib.parse import urlsplit
+
+        pat = re.compile(r'^[A-Za-z0-9._~-]{32,}$')
+        for env_name, expected_host, expected_port in (
+            ('DATABASE_URL', 'postgres', 5432),
+            ('REDIS_URL', 'redis', 6379),
+        ):
+            raw = os.environ.get(env_name, '')
+            if not raw or any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in raw):
+                sys.stderr.write(
+                    f'Invalid {env_name}: connection URL must not contain whitespace or control characters.\n'
+                )
+                sys.exit(1)
+            try:
+                parsed = urlsplit(raw)
+                pw = parsed.password or ''
+                host = parsed.hostname
+                port = parsed.port
+            except ValueError:
+                sys.stderr.write(
+                    f'Invalid {env_name}: malformed connection URL or reserved credential characters.\n'
+                )
+                sys.exit(1)
+            if host != expected_host or port != expected_port or not pat.fullmatch(pw):
+                sys.stderr.write(
+                    f'Invalid credential in {env_name}: password must be >= 32 characters using only [A-Za-z0-9._~-].\n'
+                )
+                sys.exit(1)
+        PY
+        exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --no-proxy-headers
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
     networks:
       - cricstatx-staging-network
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=2)"]
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import os, urllib.request; req = urllib.request.Request('http://127.0.0.1:8000/api/v1/health', headers={'Host': os.environ.get('API_HEALTHCHECK_HOST', '127.0.0.1')}); urllib.request.urlopen(req, timeout=2)",
+        ]
       interval: 15s
       timeout: 5s
       retries: 5
@@ -55,6 +146,7 @@ services:
 
 volumes:
   cricstatx_staging_postgres_data:
+  cricstatx_staging_redis_data:
 
 networks:
   cricstatx-staging-network:

@@ -14,7 +14,7 @@ API_LOGGER_NAME = "cricstatx.api"
 _MANAGED_HANDLER_ATTR = "_cricstatx_api_managed_handler"
 
 _URL_CREDENTIALS_PATTERN = re.compile(
-    r"([a-zA-Z][a-zA-Z0-9+.-]*://[^:@/\s]+:)([^@/\s]+)(@)"
+    r"([a-zA-Z][a-zA-Z0-9+.-]*://[^:@/\s]*:)([^@/\s]+)(@)"
 )
 
 request_id_ctx: ContextVar[str | None] = ContextVar(
@@ -60,6 +60,8 @@ class StructuredJsonFormatter(logging.Formatter):
         "duration_ms",
         "error_code",
         "read_only_enforced",
+        "circuit_state",
+        "rate_limit_tier",
     )
 
     def format(self, record: logging.LogRecord) -> str:

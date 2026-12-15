@@ -98,6 +98,24 @@ class ServiceUnavailableError(ApiError):
         )
 
 
+class RateLimitExceededError(ApiError):
+    """Raised when a client exceeds the configured API rate-limit quota."""
+
+    def __init__(
+        self,
+        message: str = "Rate limit exceeded.",
+        *,
+        code: str = "RATE_LIMIT_EXCEEDED",
+        details: tuple[ErrorDetail, ...] = (),
+    ) -> None:
+        super().__init__(
+            message,
+            code=code,
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            details=details,
+        )
+
+
 def current_request_id(request: Request) -> str | None:
     """Resolve the active request ID from request state or contextvars."""
 
