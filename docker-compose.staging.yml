@@ -1,0 +1,61 @@
+# Opt-in staging-like API + PostgreSQL 17 stack.
+# Keeps development docker-compose.yml (postgres + pgadmin) completely separate and untouched.
+# Usage:
+#   POSTGRES_PASSWORD=replace_me docker compose -f docker-compose.staging.yml up -d --build
+# Run migrations against the staging database:
+#   docker compose -f docker-compose.staging.yml exec api alembic upgrade head
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: cricstatx-staging-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-cricstatx_staging}
+      POSTGRES_USER: ${POSTGRES_USER:-cricstatx_staging}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD before starting staging compose}
+    volumes:
+      - cricstatx_staging_postgres_data:/var/lib/postgresql/data
+    networks:
+      - cricstatx-staging-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-cricstatx_staging} -d ${POSTGRES_DB:-cricstatx_staging}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/backend/DockerFile
+    container_name: cricstatx-staging-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-cricstatx_staging}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD before starting staging compose}@postgres:5432/${POSTGRES_DB:-cricstatx_staging}
+      database_url: postgresql+psycopg://${POSTGRES_USER:-cricstatx_staging}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD before starting staging compose}@postgres:5432/${POSTGRES_DB:-cricstatx_staging}
+      CORS_ORIGINS: ${CORS_ORIGINS:-[]}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      LOG_JSON: ${LOG_JSON:-true}
+      DB_STATEMENT_TIMEOUT_MS: ${DB_STATEMENT_TIMEOUT_MS:-15000}
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    networks:
+      - cricstatx-staging-network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=2)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  cricstatx_staging_postgres_data:
+
+networks:
+  cricstatx-staging-network:
+    driver: bridge

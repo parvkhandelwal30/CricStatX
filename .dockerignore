@@ -1,0 +1,61 @@
+# Build context is repository root `.` (`docker build -f docker/backend/DockerFile .`)
+
+# Version control and CI
+.git/
+.gitignore
+.gitattributes
+.github/
+
+# Virtual environments
+.venv/
+backend/.venv/
+venv/
+env/
+ENV/
+
+# Secrets and environment configuration (never bake into images)
+.env
+.env.*
+backend/.env
+backend/.env.*
+
+# Raw datasets, backups, dumps, and local databases
+data/
+backups/
+*_backup_*/
+*.dump
+*.sql
+*.db
+*.sqlite
+*.sqlite3
+
+# Python caches and test/lint artifacts
+**/__pycache__/
+**/*.py[cod]
+**/*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+logs/
+*.log
+*.out
+
+# Non-API directories and non-runtime files
+docs/
+frontend/
+wireframes/
+assests/
+notes/
+design/
+docker-compose*.yml
+backend/tests/
+backend/requirements-dev.txt
+backend/requirements-etl.txt
+backend/requirements.txt
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

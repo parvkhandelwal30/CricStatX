@@ -1,0 +1,4 @@
+# CricStatX ETL ingestion and CLI runtime dependencies.
+# Shares core SQLAlchemy, PostgreSQL, Pydantic Settings, Alembic, and PyYAML
+# dependencies with requirements-api.txt so ETL CLI and API runtimes remain aligned.
+-r requirements-api.txt
