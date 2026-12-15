@@ -5,6 +5,7 @@ from typing import TypeAlias
 
 from app.database.enums import (
     MatchResult,
+    OutcomeMethod,
     ResultType,
     TossDecision,
 )
@@ -55,24 +56,22 @@ class MatchTransformer(
 
     @staticmethod
     def _season_year(
-        season: str,
+        info: Info,
     ) -> int:
         """
-        Convert a Cricsheet season string into the
-        database season year.
+        Return the canonical IPL season year from the primary match date.
 
-        Examples
-        --------
-        "2024" -> 2024
-        "2024/25" -> 2024
+        Raises:
+            ValueError:
+                If match dates are missing.
         """
 
-        try:
-            return int(
-                season.partition("/")[0],
+        if not info.dates:
+            raise ValueError(
+                "Match dates are required to determine season year."
             )
-        except ValueError as exc:
-            raise ValueError(f"Invalid season '{season}'.") from exc
+
+        return info.dates[0].year
 
     @staticmethod
     def _match_date(
@@ -150,7 +149,7 @@ class MatchTransformer(
             )
 
         season_year = self._season_year(
-            info.season,
+            info,
         )
 
         return self._context.seasons.get_or_create(
@@ -236,14 +235,38 @@ class MatchTransformer(
     ) -> Team | None:
         """
         Resolve the match winner if one exists.
+
+        A valid participating ``winner`` takes precedence; an empty or
+        invalid ``winner`` cannot override a valid ``eliminator``.
         """
 
-        if info.outcome is None or info.outcome.winner is None:
+        if info.outcome is None:
             return None
 
-        return self._context.teams.get_or_create(
-            info.outcome.winner,
-        )
+        match_teams = set(info.teams)
+
+        for candidate in (info.outcome.winner, info.outcome.eliminator):
+            if candidate is None or not candidate.strip():
+                continue
+            if candidate in match_teams:
+                return self._context.teams.get_or_create(
+                    candidate,
+                )
+
+        return None
+
+    @staticmethod
+    def _resolve_outcome_method(
+        info: Info,
+    ) -> OutcomeMethod | None:
+        """
+        Return the match outcome calculation method if present.
+        """
+
+        if info.outcome is None:
+            return None
+
+        return info.outcome.method
 
     def _resolve_player_of_match(
         self,
@@ -271,9 +294,9 @@ class MatchTransformer(
             player_name,
         )
 
-        return self._context.players.get_or_create(
+        return self._context.resolve_player(
             full_name=player_name,
-            cricsheet_id=cricsheet_id,
+            source_id=cricsheet_id,
         )
 
     def _resolve_venue(
@@ -330,6 +353,7 @@ class MatchTransformer(
         match_date = self._match_date(info)
 
         return Match(
+            source_id=source.source_id,
             season=season,
             venue=venue,
             team1=team1,
@@ -343,5 +367,8 @@ class MatchTransformer(
             winner=winner,
             result_type=result_type,
             result_margin=result_margin,
+            outcome_method=self._resolve_outcome_method(
+                info,
+            ),
             player_of_match=player_of_match,
         )

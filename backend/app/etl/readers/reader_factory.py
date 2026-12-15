@@ -1,4 +1,6 @@
 from pathlib import Path
+from types import MappingProxyType
+from typing import Mapping
 
 from app.etl.readers.base_match_reader import BaseMatchReader
 from app.etl.readers.json_match_reader import JsonMatchReader
@@ -7,15 +9,21 @@ from app.etl.readers.yaml_match_reader import YamlMatchReader
 
 class MatchReaderFactory:
     """
-    Factory for creating the appropriate match reader based on
-    the file extension.
+    Factory for selecting the appropriate match reader
+    based on the source file extension.
+
+    The factory is responsible only for reader selection.
+    It does not read, parse, validate, transform, or persist
+    match data.
     """
 
-    _READERS: dict[str, type[BaseMatchReader]] = {
-        ".json": JsonMatchReader,
-        ".yaml": YamlMatchReader,
-        ".yml": YamlMatchReader,
-    }
+    _READERS: Mapping[str, type[BaseMatchReader]] = MappingProxyType(
+        {
+            ".json": JsonMatchReader,
+            ".yaml": YamlMatchReader,
+            ".yml": YamlMatchReader,
+        }
+    )
 
     @classmethod
     def get_reader(
@@ -23,13 +31,16 @@ class MatchReaderFactory:
         file_path: Path,
     ) -> BaseMatchReader:
         """
-        Return a reader suitable for the given file.
+        Return the appropriate reader for a match file.
+
+        File extensions are matched case-insensitively.
 
         Args:
-            file_path: Path to the match file.
+            file_path:
+                Path to the match file.
 
         Returns:
-            An instance of BaseMatchReader.
+            An instance of the appropriate BaseMatchReader.
 
         Raises:
             ValueError:
@@ -38,11 +49,14 @@ class MatchReaderFactory:
 
         extension = file_path.suffix.lower()
 
-        reader = cls._READERS.get(extension)
+        reader_class = cls._READERS.get(
+            extension,
+        )
 
-        if reader is None:
+        if reader_class is None:
             raise ValueError(
-                f"Unsupported match file format: {extension}"
+                f"Unsupported match file format "
+                f"'{extension}' for file: {file_path}"
             )
 
-        return reader()
+        return reader_class()

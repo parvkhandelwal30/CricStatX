@@ -59,8 +59,6 @@ class BaseRepository(Generic[ModelType]):
         """
 
         self.session.add(entity)
-        self.session.flush()
-
         return entity
 
     def update(

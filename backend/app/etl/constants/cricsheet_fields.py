@@ -48,6 +48,7 @@ WINNER = "winner"
 BY = "by"
 RESULT = "result"
 METHOD = "method"
+ELIMINATOR = "eliminator"
 
 # =============================================================================
 # Innings
@@ -55,6 +56,7 @@ METHOD = "method"
 
 TEAM = "team"
 OVERS = "overs"
+SUPER_OVER = "super_over"
 
 # =============================================================================
 # Over

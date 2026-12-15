@@ -26,12 +26,13 @@ class TeamRepository(BaseRepository[Team]):
         """
         Retrieve a team by its full name.
         """
-
-        return self.session.scalar(
-            select(Team).where(
-                Team.full_name == full_name
+        
+        with self.session.no_autoflush:
+            return self.session.scalar(
+                select(Team).where(
+                    Team.full_name == full_name
+                )
             )
-        )
 
     def exists_by_full_name(
         self,
@@ -51,7 +52,9 @@ class TeamRepository(BaseRepository[Team]):
         Retrieve an existing team or create a new one.
         """
 
-        team = self.get_by_full_name(full_name)
+        team = self.get_by_full_name(
+            full_name,
+        )
 
         if team is not None:
             return team
@@ -61,5 +64,9 @@ class TeamRepository(BaseRepository[Team]):
         )
 
         self.create(team)
+
+        self.session.flush(
+            [team],
+        )
 
         return team

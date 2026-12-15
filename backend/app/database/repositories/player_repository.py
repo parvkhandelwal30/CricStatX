@@ -24,69 +24,125 @@ class PlayerRepository(BaseRepository[Player]):
         full_name: str,
     ) -> Player | None:
         """
-        Retrieve a player by full name.
+        Retrieve the first matching player by full name.
+
+        Use ``list_by_full_name`` when multiple players may share a name.
+        """
+        with self.session.no_autoflush:
+            return self.session.scalar(
+                select(Player)
+                .where(Player.full_name == full_name)
+                .order_by(Player.id)
+                .limit(1)
+            )
+
+    def list_by_full_name(
+        self,
+        full_name: str,
+    ) -> list[Player]:
+        """
+        Retrieve all players matching a full name.
         """
 
-        return self.session.scalar(
-            select(Player).where(
-                Player.full_name == full_name
+        with self.session.no_autoflush:
+            return list(
+                self.session.scalars(
+                    select(Player)
+                    .where(Player.full_name == full_name)
+                    .order_by(Player.id)
+                )
             )
-        )
 
-    def get_by_cricsheet_id(
+    def get_by_source_id(
         self,
-        cricsheet_id: str,
+        source_id: str,
     ) -> Player | None:
         """
-        Retrieve a player by Cricsheet ID.
+        Retrieve a player by source ID.
         """
 
-        return self.session.scalar(
-            select(Player).where(
-                Player.cricsheet_id == cricsheet_id
+        with self.session.no_autoflush:
+            return self.session.scalar(
+                select(Player).where(
+                    Player.source_id == source_id
+                )
             )
-        )
 
     def exists_by_full_name(
         self,
         full_name: str,
     ) -> bool:
         """
-        Check whether a player exists.
+        Check whether at least one player exists with the given full name.
         """
 
-        return self.get_by_full_name(full_name) is not None
+        with self.session.no_autoflush:
+            return (
+                self.session.scalar(
+                    select(Player.id)
+                    .where(Player.full_name == full_name)
+                    .limit(1)
+                )
+                is not None
+            )
+
+    def exists_by_source_id(
+        self,
+        source_id: str,
+    ) -> bool:
+        """
+        Check whether a player exists by source ID.
+        """
+
+        return (
+            self.get_by_source_id(source_id)
+            is not None
+        )
 
     def get_or_create(
         self,
         full_name: str,
-        cricsheet_id: str | None = None,
+        source_id: str,
     ) -> Player:
-        """
-        Retrieve an existing player or create a new one.
-        """
 
-        if cricsheet_id:
-            player = self.get_by_cricsheet_id(cricsheet_id)
-            if player is not None:
-                return player
+        # ---------------------------------------------------------
+        # Check database
+        # ---------------------------------------------------------
 
-        player = self.get_by_full_name(full_name)
+        player = self.get_by_source_id(
+            source_id,
+        )
 
         if player is not None:
-            if (
-                cricsheet_id is not None
-                and player.cricsheet_id is None
-            ):
-                player.cricsheet_id = cricsheet_id
-
             return player
+
+        # ---------------------------------------------------------
+        # Check pending SQLAlchemy objects
+        # ---------------------------------------------------------
+
+        for entity in self.session.new:
+
+            if not isinstance(entity, Player):
+                continue
+
+            if entity.source_id == source_id:
+                return entity
+
+        # ---------------------------------------------------------
+        # Create new player
+        # ---------------------------------------------------------
 
         player = Player(
             full_name=full_name,
-            cricsheet_id=cricsheet_id,
+            source_id=source_id,
         )
 
         self.create(player)
 
-        return player
+        # Player ID/source identity must be available
+        # for subsequent operations.
+        self.session.flush(
+            [player],
+        )
+
+        return player   

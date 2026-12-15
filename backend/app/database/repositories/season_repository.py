@@ -28,12 +28,13 @@ class SeasonRepository(BaseRepository[Season]):
         Retrieve a season by league and year.
         """
 
-        return self.session.scalar(
-            select(Season).where(
-                Season.league_id == league_id,
-                Season.year == year,
+        with self.session.no_autoflush:
+            return self.session.scalar(
+                select(Season).where(
+                    Season.league_id == league_id,
+                    Season.year == year,
+                )
             )
-        )
 
     def exists(
         self,

@@ -27,11 +27,12 @@ class LeagueRepository(BaseRepository[League]):
         Retrieve a league by name.
         """
 
-        return self.session.scalar(
-            select(League).where(
-                League.name == name
+        with self.session.no_autoflush:
+            return self.session.scalar(
+                select(League).where(
+                    League.name == name
+                )
             )
-        )
 
     def exists_by_name(
         self,
@@ -41,7 +42,10 @@ class LeagueRepository(BaseRepository[League]):
         Check whether a league exists.
         """
 
-        return self.get_by_name(name) is not None
+        return (
+            self.get_by_name(name)
+            is not None
+        )
 
     def get_or_create(
         self,
@@ -61,5 +65,10 @@ class LeagueRepository(BaseRepository[League]):
         )
 
         self.create(league)
+
+        # League ID is required immediately by SeasonRepository.
+        self.session.flush(
+            [league],
+        )
 
         return league

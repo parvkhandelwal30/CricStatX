@@ -10,7 +10,7 @@ class Match:
     """
     Root ETL object representing an imported cricket match.
     """
-
+    source_id: str
     meta: Meta
     info: Info
     innings: list[Innings]

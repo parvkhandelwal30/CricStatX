@@ -1,6 +1,6 @@
 from typing import Any
 
-from app.etl.constants.cricsheet_fields import (
+from app.etl.constants.cricsheet_fields import  (
     BATTER,
     BOWLER,
     EXTRAS,
@@ -30,6 +30,7 @@ class DeliveryParser:
         over_number: int,
         ball_number: int,
         data: dict[str, Any],
+        registry: dict[str, str],
     ) -> Delivery:
 
         runs = self.runs_parser.parse(data[RUNS])
@@ -44,7 +45,8 @@ class DeliveryParser:
 
         if wickets:
             wicket = self.wicket_parser.parse(
-                wickets[0]
+                data=wickets[0],
+                registry=registry,
             )
 
         return Delivery(
@@ -52,12 +54,17 @@ class DeliveryParser:
             ball_number=ball_number,
             batter=PlayerReference(
                 name=data[BATTER],
+                source_id=registry.get(data[BATTER]),
             ),
+
             bowler=PlayerReference(
-                name=data[BOWLER],
+            name=data[BOWLER],
+            source_id=registry.get(data[BOWLER]),
             ),
+
             non_striker=PlayerReference(
-                name=data[NON_STRIKER],
+            name=data[NON_STRIKER],
+            source_id=registry.get(data[NON_STRIKER]),
             ),
             runs=runs,
             extras=extras,

@@ -12,3 +12,5 @@ class Innings:
     team: str
 
     overs: tuple[Over, ...]
+
+    is_super_over: bool = False

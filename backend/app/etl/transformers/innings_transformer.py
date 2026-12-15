@@ -29,13 +29,6 @@ class InningsTransformer(
     ) -> None:
         self._context: ETLContext = context
 
-    def transform(
-        self,
-        source: InningsDTO,
-        match: Match,
-        innings_number: int,
-    ) -> Innings:
-        raise NotImplementedError
     
     def _resolve_batting_team(
         self,
@@ -184,8 +177,9 @@ class InningsTransformer(
         Resolve a player reference to a database player.
         """
 
-        return self._context.players.get_or_create(
+        return self._context.resolve_player(
             full_name=reference.name,
+            source_id=reference.source_id,
         )
         
     def _update_statistics(
@@ -236,6 +230,7 @@ class InningsTransformer(
             innings_number=innings_number,
             batting_team=batting_team,
             bowling_team=bowling_team,
+            is_super_over=source.is_super_over,
         )
 
         deliveries: list[Delivery] = []
@@ -248,15 +243,15 @@ class InningsTransformer(
 
                 orm_delivery = self._create_delivery(
                     delivery,
-            )
+                )
 
-            orm_delivery.ball_number = delivery_number
+                orm_delivery.ball_number = delivery_number
 
-            innings.deliveries.append(
-                orm_delivery,
-            )
+                deliveries.append(
+                    orm_delivery,
+                )
 
-            delivery_number += 1
+                delivery_number += 1
 
         innings.deliveries = deliveries
 

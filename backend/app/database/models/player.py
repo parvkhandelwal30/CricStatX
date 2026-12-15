@@ -11,18 +11,17 @@ class Player(IDMixin, TimestampMixin, Base):
     """
 
     __tablename__ = "players"
+    
+    source_id: Mapped[str] = mapped_column(
+        String(64),
+        unique=True,
+        nullable=False,
+        index=True,
+    )
 
     full_name: Mapped[str] = mapped_column(
         String(100),
         nullable=False,
-        unique=True,
-        index=True,
-    )
-
-    cricsheet_id: Mapped[str | None] = mapped_column(
-        String(8),
-        unique=True,
-        nullable=True,
         index=True,
     )
 

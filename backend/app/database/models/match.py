@@ -1,10 +1,10 @@
 from datetime import date
 
-from sqlalchemy import Date, Enum, ForeignKey, Integer
+from sqlalchemy import Date, Enum, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base
-from app.database.enums import ResultType, TossDecision
+from app.database.enums import OutcomeMethod, ResultType, TossDecision
 from app.database.mixins import IDMixin, TimestampMixin
 
 
@@ -14,6 +14,13 @@ class Match(IDMixin, TimestampMixin, Base):
     """
 
     __tablename__ = "matches"
+    
+    source_id: Mapped[str] = mapped_column(
+        String(64),
+        unique=True,
+        nullable=False,
+        index=True,
+    )
 
     season_id: Mapped[int] = mapped_column(
         ForeignKey("seasons.id"),
@@ -80,6 +87,15 @@ class Match(IDMixin, TimestampMixin, Base):
 
     result_margin: Mapped[int | None] = mapped_column(
         Integer,
+        nullable=True,
+    )
+
+    outcome_method: Mapped[OutcomeMethod | None] = mapped_column(
+        Enum(
+            OutcomeMethod,
+            name="outcome_method_enum",
+            values_callable=lambda enum: [e.value for e in enum],
+        ),
         nullable=True,
     )
 

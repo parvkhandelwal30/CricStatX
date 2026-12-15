@@ -28,12 +28,13 @@ class InningsRepository(BaseRepository[Innings]):
         Retrieve an innings by match and innings number.
         """
 
-        return self.session.scalar(
-            select(Innings).where(
-                Innings.match_id == match_id,
-                Innings.innings_number == innings_number,
+        with self.session.no_autoflush:
+            return self.session.scalar(
+                select(Innings).where(
+                    Innings.match_id == match_id,
+                    Innings.innings_number == innings_number,
+                )
             )
-        )
 
     def exists(
         self,

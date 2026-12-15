@@ -27,11 +27,12 @@ class VenueRepository(BaseRepository[Venue]):
         Retrieve a venue by name.
         """
 
-        return self.session.scalar(
-            select(Venue).where(
-                Venue.name == name
+        with self.session.no_autoflush:
+            return self.session.scalar(
+                select(Venue).where(
+                    Venue.name == name
+                )
             )
-        )
 
     def exists_by_name(
         self,

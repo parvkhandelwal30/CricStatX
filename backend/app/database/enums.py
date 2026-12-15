@@ -38,6 +38,8 @@ class DismissalKind(str, Enum):
             DismissalKind.RUN_OUT,
             DismissalKind.RETIRED_HURT,
             DismissalKind.RETIRED_OUT,
+            DismissalKind.HANDLED_THE_BALL,
+            DismissalKind.HIT_THE_BALL_TWICE,
             DismissalKind.OBSTRUCTING_THE_FIELD,
             DismissalKind.TIMED_OUT,
         }

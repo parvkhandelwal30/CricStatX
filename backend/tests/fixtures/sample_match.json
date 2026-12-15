@@ -1,0 +1,189 @@
+{
+  "meta": {
+    "data_version": "1.1.0",
+    "created": "2026-12-15",
+    "revision": 1
+  },
+  "info": {
+    "balls_per_over": 6,
+    "city": "Bengaluru",
+    "dates": [
+      "2008-04-18"
+    ],
+    "event": {
+      "match_number": 1,
+      "name": "Indian Premier League"
+    },
+    "gender": "male",
+    "match_type": "T20",
+    "outcome": {
+      "by": {
+        "runs": 12
+      },
+      "winner": "Kolkata Knight Riders"
+    },
+    "overs": 20,
+    "player_of_match": [
+      "SC Ganguly"
+    ],
+    "players": {
+      "Kolkata Knight Riders": [
+        "SC Ganguly",
+        "BB McCullum",
+        "RT Ponting",
+        "DJ Hussey",
+        "I Sharma"
+      ],
+      "Royal Challengers Bangalore": [
+        "R Dravid",
+        "W Jaffer",
+        "V Kohli",
+        "JH Kallis",
+        "P Kumar"
+      ]
+    },
+    "registry": {
+      "people": {
+        "SC Ganguly": "kkr-001",
+        "BB McCullum": "kkr-002",
+        "RT Ponting": "kkr-003",
+        "DJ Hussey": "kkr-004",
+        "I Sharma": "kkr-005",
+        "R Dravid": "rcb-001",
+        "W Jaffer": "rcb-002",
+        "V Kohli": "rcb-003",
+        "JH Kallis": "rcb-004",
+        "P Kumar": "rcb-005"
+      }
+    },
+    "season": "2007/08",
+    "teams": [
+      "Kolkata Knight Riders",
+      "Royal Challengers Bangalore"
+    ],
+    "toss": {
+      "decision": "field",
+      "winner": "Royal Challengers Bangalore"
+    },
+    "venue": "M Chinnaswamy Stadium"
+  },
+  "innings": [
+    {
+      "team": "Kolkata Knight Riders",
+      "overs": [
+        {
+          "over": 0,
+          "deliveries": [
+            {
+              "batter": "SC Ganguly",
+              "bowler": "P Kumar",
+              "non_striker": "BB McCullum",
+              "runs": {"batter": 4, "extras": 0, "total": 4}
+            },
+            {
+              "batter": "SC Ganguly",
+              "bowler": "P Kumar",
+              "non_striker": "BB McCullum",
+              "runs": {"batter": 1, "extras": 0, "total": 1}
+            },
+            {
+              "batter": "BB McCullum",
+              "bowler": "P Kumar",
+              "non_striker": "SC Ganguly",
+              "runs": {"batter": 6, "extras": 0, "total": 6}
+            },
+            {
+              "batter": "BB McCullum",
+              "bowler": "P Kumar",
+              "non_striker": "SC Ganguly",
+              "runs": {"batter": 0, "extras": 0, "total": 0},
+              "wickets": [
+                {
+                  "player_out": "BB McCullum",
+                  "kind": "caught",
+                  "fielders": [{"name": "V Kohli"}]
+                }
+              ]
+            },
+            {
+              "batter": "RT Ponting",
+              "bowler": "P Kumar",
+              "non_striker": "SC Ganguly",
+              "runs": {"batter": 4, "extras": 0, "total": 4}
+            },
+            {
+              "batter": "RT Ponting",
+              "bowler": "P Kumar",
+              "non_striker": "SC Ganguly",
+              "runs": {"batter": 2, "extras": 0, "total": 2}
+            }
+          ]
+        },
+        {
+          "over": 1,
+          "deliveries": [
+            {
+              "batter": "SC Ganguly",
+              "bowler": "JH Kallis",
+              "non_striker": "RT Ponting",
+              "extras": {"wides": 1},
+              "runs": {"batter": 0, "extras": 1, "total": 1}
+            },
+            {
+              "batter": "SC Ganguly",
+              "bowler": "JH Kallis",
+              "non_striker": "RT Ponting",
+              "runs": {"batter": 6, "extras": 0, "total": 6}
+            },
+            {
+              "batter": "SC Ganguly",
+              "bowler": "JH Kallis",
+              "non_striker": "RT Ponting",
+              "runs": {"batter": 0, "extras": 0, "total": 0}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "team": "Royal Challengers Bangalore",
+      "overs": [
+        {
+          "over": 0,
+          "deliveries": [
+            {
+              "batter": "R Dravid",
+              "bowler": "I Sharma",
+              "non_striker": "W Jaffer",
+              "runs": {"batter": 4, "extras": 0, "total": 4}
+            },
+            {
+              "batter": "R Dravid",
+              "bowler": "I Sharma",
+              "non_striker": "W Jaffer",
+              "runs": {"batter": 0, "extras": 0, "total": 0},
+              "wickets": [
+                {
+                  "player_out": "R Dravid",
+                  "kind": "bowled"
+                }
+              ]
+            },
+            {
+              "batter": "V Kohli",
+              "bowler": "I Sharma",
+              "non_striker": "W Jaffer",
+              "runs": {"batter": 4, "extras": 0, "total": 4}
+            },
+            {
+              "batter": "V Kohli",
+              "bowler": "I Sharma",
+              "non_striker": "W Jaffer",
+              "runs": {"batter": 4, "extras": 0, "total": 4}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

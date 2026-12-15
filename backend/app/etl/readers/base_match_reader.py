@@ -5,11 +5,14 @@ from typing import Any
 
 class BaseMatchReader(ABC):
     """
-    Abstract base class for all match readers.
+    Abstract interface for source-file readers.
 
-    A match reader is responsible for reading a Cricsheet match file
-    (JSON, YAML, etc.) and converting it into a Python dictionary that
-    can be consumed by the parser layer.
+    A match reader is responsible only for reading a supported
+    Cricsheet source file and returning its structured source
+    document.
+
+    Readers do not perform validation, transformation, database
+    operations, or business-logic processing.
     """
 
     @abstractmethod
@@ -18,19 +21,25 @@ class BaseMatchReader(ABC):
         file_path: Path,
     ) -> dict[str, Any]:
         """
-        Read a match file and return its contents as a dictionary.
+        Read a match source file.
 
         Args:
-            file_path: Path to the match file.
+            file_path:
+                Path to the source match file.
 
         Returns:
-            A dictionary representing the parsed match data.
+            The structured source document as a dictionary.
 
         Raises:
             FileNotFoundError:
                 If the specified file does not exist.
 
-            ValueError:
-                If the file cannot be parsed.
+            OSError:
+                If the file cannot be opened or read.
+
+            Exception:
+                Concrete readers may raise a format-specific
+                parsing exception when the source document is
+                malformed.
         """
         raise NotImplementedError

@@ -11,3 +11,4 @@ class PlayerReference:
     """
 
     name: str
+    source_id: str | None = None

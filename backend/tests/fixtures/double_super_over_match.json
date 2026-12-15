@@ -1,0 +1,428 @@
+{
+  "meta": {
+    "data_version": "1.1.0",
+    "created": "2026-12-15",
+    "revision": 1
+  },
+  "info": {
+    "balls_per_over": 6,
+    "city": "Dubai",
+    "dates": [
+      "2020-10-18"
+    ],
+    "event": {
+      "match_number": 36,
+      "name": "Indian Premier League"
+    },
+    "gender": "male",
+    "match_type": "T20",
+    "outcome": {
+      "eliminator": "Kings XI Punjab",
+      "result": "tie"
+    },
+    "overs": 20,
+    "players": {
+      "Mumbai Indians": [
+        "Rohit Sharma",
+        "Quinton de Kock",
+        "Suryakumar Yadav",
+        "Ishan Kishan",
+        "Kieron Pollard",
+        "Hardik Pandya",
+        "Krunal Pandya",
+        "Jasprit Bumrah",
+        "Trent Boult"
+      ],
+      "Kings XI Punjab": [
+        "KL Rahul",
+        "Mayank Agarwal",
+        "Chris Gayle",
+        "Nicholas Pooran",
+        "Glenn Maxwell",
+        "Mohammed Shami",
+        "Arshdeep Singh",
+        "Ravi Bishnoi",
+        "Chris Jordan"
+      ]
+    },
+    "registry": {
+      "people": {
+        "Rohit Sharma": "mi-001",
+        "Quinton de Kock": "mi-002",
+        "Suryakumar Yadav": "mi-003",
+        "Ishan Kishan": "mi-004",
+        "Kieron Pollard": "mi-005",
+        "Hardik Pandya": "mi-006",
+        "Krunal Pandya": "mi-007",
+        "Jasprit Bumrah": "mi-008",
+        "Trent Boult": "mi-009",
+        "KL Rahul": "kxip-001",
+        "Mayank Agarwal": "kxip-002",
+        "Chris Gayle": "kxip-003",
+        "Nicholas Pooran": "kxip-004",
+        "Glenn Maxwell": "kxip-005",
+        "Mohammed Shami": "kxip-006",
+        "Arshdeep Singh": "kxip-007",
+        "Ravi Bishnoi": "kxip-008",
+        "Chris Jordan": "kxip-009"
+      }
+    },
+    "season": "2020/21",
+    "teams": [
+      "Mumbai Indians",
+      "Kings XI Punjab"
+    ],
+    "toss": {
+      "decision": "bat",
+      "winner": "Mumbai Indians"
+    },
+    "venue": "Dubai International Cricket Stadium"
+  },
+  "innings": [
+    {
+      "team": "Mumbai Indians",
+      "overs": [
+        {
+          "over": 0,
+          "deliveries": [
+            {
+              "batter": "Rohit Sharma",
+              "bowler": "Mohammed Shami",
+              "non_striker": "Quinton de Kock",
+              "runs": {"batter": 0, "extras": 0, "total": 0}
+            },
+            {
+              "batter": "Rohit Sharma",
+              "bowler": "Mohammed Shami",
+              "non_striker": "Quinton de Kock",
+              "runs": {"batter": 0, "extras": 0, "total": 0}
+            },
+            {
+              "batter": "Rohit Sharma",
+              "bowler": "Mohammed Shami",
+              "non_striker": "Quinton de Kock",
+              "runs": {"batter": 0, "extras": 0, "total": 0}
+            },
+            {
+              "batter": "Rohit Sharma",
+              "bowler": "Mohammed Shami",
+              "non_striker": "Quinton de Kock",
+              "runs": {"batter": 0, "extras": 0, "total": 0},
+              "wickets": [
+                {
+                  "player_out": "Rohit Sharma",
+                  "kind": "caught",
+                  "fielders": [{"name": "KL Rahul"}]
+                }
+              ]
+            },
+            {
+              "batter": "Suryakumar Yadav",
+              "bowler": "Mohammed Shami",
+              "non_striker": "Quinton de Kock",
+              "runs": {"batter": 0, "extras": 0, "total": 0}
+            },
+            {
+              "batter": "Suryakumar Yadav",
+              "bowler": "Mohammed Shami",
+              "non_striker": "Quinton de Kock",
+              "runs": {"batter": 0, "extras": 0, "total": 0}
+            }
+          ]
+        },
+        {
+          "over": 1,
+          "deliveries": [
+            {
+              "batter": "Quinton de Kock",
+              "bowler": "Arshdeep Singh",
+              "non_striker": "Suryakumar Yadav",
+              "runs": {"batter": 4, "extras": 0, "total": 4}
+            },
+            {
+              "batter": "Quinton de Kock",
+              "bowler": "Arshdeep Singh",
+              "non_striker": "Suryakumar Yadav",
+              "runs": {"batter": 0, "extras": 0, "total": 0},
+              "wickets": [
+                {
+                  "player_out": "Quinton de Kock",
+                  "kind": "caught",
+                  "fielders": [{"name": "Mayank Agarwal"}]
+                }
+              ]
+            },
+            {
+              "batter": "Ishan Kishan",
+              "bowler": "Arshdeep Singh",
+              "non_striker": "Suryakumar Yadav",
+              "runs": {"batter": 6, "extras": 0, "total": 6}
+            },
+            {
+              "batter": "Ishan Kishan",
+              "bowler": "Arshdeep Singh",
+              "non_striker": "Suryakumar Yadav",
+              "runs": {"batter": 0, "extras": 0, "total": 0},
+              "wickets": [
+                {
+                  "player_out": "Ishan Kishan",
+                  "kind": "bowled"
+                }
+              ]
+            },
+            {
+              "batter": "Kieron Pollard",
+              "bowler": "Arshdeep Singh",
+              "non_striker": "Suryakumar Yadav",
+              "runs": {"batter": 2, "extras": 0, "total": 2}
+            },
+            {
+              "batter": "Kieron Pollard",
+              "bowler": "Arshdeep Singh",
+              "non_striker": "Suryakumar Yadav",
+              "runs": {"batter": 1, "extras": 0, "total": 1}
+            }
+          ]
+        },
+        {
+          "over": 2,
+          "deliveries": [
+            {
+              "batter": "Kieron Pollard",
+              "bowler": "Ravi Bishnoi",
+              "non_striker": "Suryakumar Yadav",
+              "extras": {"wides": 1},
+              "runs": {"batter": 0, "extras": 1, "total": 1}
+            },
+            {
+              "batter": "Kieron Pollard",
+              "bowler": "Ravi Bishnoi",
+              "non_striker": "Suryakumar Yadav",
+              "runs": {"batter": 2, "extras": 0, "total": 2}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "team": "Kings XI Punjab",
+      "overs": [
+        {
+          "over": 0,
+          "deliveries": [
+            {
+              "batter": "KL Rahul",
+              "bowler": "Jasprit Bumrah",
+              "non_striker": "Mayank Agarwal",
+              "runs": {"batter": 4, "extras": 0, "total": 4}
+            },
+            {
+              "batter": "KL Rahul",
+              "bowler": "Jasprit Bumrah",
+              "non_striker": "Mayank Agarwal",
+              "runs": {"batter": 1, "extras": 0, "total": 1}
+            },
+            {
+              "batter": "Mayank Agarwal",
+              "bowler": "Jasprit Bumrah",
+              "non_striker": "KL Rahul",
+              "runs": {"batter": 0, "extras": 0, "total": 0},
+              "wickets": [
+                {
+                  "player_out": "Mayank Agarwal",
+                  "kind": "caught",
+                  "fielders": [{"name": "Rohit Sharma"}]
+                }
+              ]
+            },
+            {
+              "batter": "Chris Gayle",
+              "bowler": "Jasprit Bumrah",
+              "non_striker": "KL Rahul",
+              "runs": {"batter": 4, "extras": 0, "total": 4}
+            },
+            {
+              "batter": "Chris Gayle",
+              "bowler": "Jasprit Bumrah",
+              "non_striker": "KL Rahul",
+              "runs": {"batter": 0, "extras": 0, "total": 0},
+              "wickets": [
+                {
+                  "player_out": "Chris Gayle",
+                  "kind": "caught",
+                  "fielders": [{"name": "Quinton de Kock"}]
+                }
+              ]
+            },
+            {
+              "batter": "Nicholas Pooran",
+              "bowler": "Jasprit Bumrah",
+              "non_striker": "KL Rahul",
+              "runs": {"batter": 1, "extras": 0, "total": 1}
+            }
+          ]
+        },
+        {
+          "over": 1,
+          "deliveries": [
+            {
+              "batter": "Nicholas Pooran",
+              "bowler": "Trent Boult",
+              "non_striker": "KL Rahul",
+              "runs": {"batter": 0, "extras": 0, "total": 0},
+              "wickets": [
+                {
+                  "player_out": "Nicholas Pooran",
+                  "kind": "caught",
+                  "fielders": [{"name": "Ishan Kishan"}]
+                }
+              ]
+            },
+            {
+              "batter": "Glenn Maxwell",
+              "bowler": "Trent Boult",
+              "non_striker": "KL Rahul",
+              "runs": {"batter": 4, "extras": 0, "total": 4}
+            }
+          ]
+        },
+        {
+          "over": 2,
+          "deliveries": [
+            {
+              "batter": "Glenn Maxwell",
+              "bowler": "Krunal Pandya",
+              "non_striker": "KL Rahul",
+              "runs": {"batter": 2, "extras": 0, "total": 2}
+            },
+            {
+              "batter": "Glenn Maxwell",
+              "bowler": "Krunal Pandya",
+              "non_striker": "KL Rahul",
+              "runs": {"batter": 0, "extras": 0, "total": 0},
+              "wickets": [
+                {
+                  "player_out": "KL Rahul",
+                  "kind": "run out",
+                  "fielders": [{"name": "Hardik Pandya"}]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "team": "Kings XI Punjab",
+      "super_over": true,
+      "overs": [
+        {
+          "over": 0,
+          "deliveries": [
+            {
+              "batter": "KL Rahul",
+              "bowler": "Jasprit Bumrah",
+              "non_striker": "Nicholas Pooran",
+              "runs": {"batter": 4, "extras": 0, "total": 4}
+            },
+            {
+              "batter": "KL Rahul",
+              "bowler": "Jasprit Bumrah",
+              "non_striker": "Nicholas Pooran",
+              "runs": {"batter": 0, "extras": 0, "total": 0},
+              "wickets": [
+                {
+                  "player_out": "KL Rahul",
+                  "kind": "caught",
+                  "fielders": [{"name": "Kieron Pollard"}]
+                }
+              ]
+            },
+            {
+              "batter": "Glenn Maxwell",
+              "bowler": "Jasprit Bumrah",
+              "non_striker": "Nicholas Pooran",
+              "runs": {"batter": 2, "extras": 0, "total": 2}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "team": "Mumbai Indians",
+      "super_over": true,
+      "overs": [
+        {
+          "over": 0,
+          "deliveries": [
+            {
+              "batter": "Rohit Sharma",
+              "bowler": "Mohammed Shami",
+              "non_striker": "Quinton de Kock",
+              "runs": {"batter": 4, "extras": 0, "total": 4}
+            },
+            {
+              "batter": "Quinton de Kock",
+              "bowler": "Mohammed Shami",
+              "non_striker": "Rohit Sharma",
+              "runs": {"batter": 2, "extras": 0, "total": 2}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "team": "Mumbai Indians",
+      "super_over": true,
+      "overs": [
+        {
+          "over": 0,
+          "deliveries": [
+            {
+              "batter": "Kieron Pollard",
+              "bowler": "Chris Jordan",
+              "non_striker": "Hardik Pandya",
+              "runs": {"batter": 6, "extras": 0, "total": 6}
+            },
+            {
+              "batter": "Kieron Pollard",
+              "bowler": "Chris Jordan",
+              "non_striker": "Hardik Pandya",
+              "runs": {"batter": 0, "extras": 0, "total": 0},
+              "wickets": [
+                {
+                  "player_out": "Kieron Pollard",
+                  "kind": "caught",
+                  "fielders": [{"name": "Chris Gayle"}]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "team": "Kings XI Punjab",
+      "super_over": true,
+      "overs": [
+        {
+          "over": 0,
+          "deliveries": [
+            {
+              "batter": "Chris Gayle",
+              "bowler": "Trent Boult",
+              "non_striker": "Mayank Agarwal",
+              "runs": {"batter": 6, "extras": 0, "total": 6}
+            },
+            {
+              "batter": "Mayank Agarwal",
+              "bowler": "Trent Boult",
+              "non_striker": "Chris Gayle",
+              "runs": {"batter": 4, "extras": 0, "total": 4}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

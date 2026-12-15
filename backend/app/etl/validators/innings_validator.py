@@ -1,47 +1,160 @@
-from app.etl.dto.innings import Innings
-from app.etl.validators.base_validator import BaseValidator
+from app.etl.validators.errors import ETLValidationError
 
-
-class InningsValidator(BaseValidator[tuple[Innings, ...]]):
-    """
-    Validates the innings of a cricket match.
-    """
+class InningsValidator:
 
     def validate(
         self,
-        data: tuple[Innings, ...],
-    ) -> list[str]:
+        innings,
+        *,
+        match_teams: tuple[str, str],
+        innings_index: int,
+    ) -> None:
 
-        errors: list[str] = []
+        prefix = f"innings[{innings_index}]"
 
-        # ---------------------------------------------------------
-        # Number of Innings
-        # ---------------------------------------------------------
-
-        if len(data) == 0:
-            errors.append(
-                "Innings: at least one innings is required."
+        if not innings.team:
+            raise ETLValidationError(
+                "Batting team is required.",
+                field=f"{prefix}.team",
+                code="MISSING_BATTING_TEAM",
             )
 
-        if len(data) > 4:
-            errors.append(
-                "Innings: a match cannot contain more than four innings."
+        if innings.team not in match_teams:
+            raise ETLValidationError(
+                "Batting team does not belong to match.",
+                field=f"{prefix}.team",
+                code="INVALID_BATTING_TEAM",
             )
 
-        # ---------------------------------------------------------
-        # Validate each innings
-        # ---------------------------------------------------------
+        if not innings.overs:
+            raise ETLValidationError(
+                "Innings must contain deliveries.",
+                field=f"{prefix}.overs",
+                code="MISSING_DELIVERIES",
+            )
 
-        for index, innings in enumerate(data, start=1):
+        for over_index, over in enumerate(
+            innings.overs,
+            start=1,
+        ):
 
-            if not innings.team:
-                errors.append(
-                    f"Innings {index}: team name is required."
+            if not over.deliveries:
+                raise ETLValidationError(
+                    "Over contains no deliveries.",
+                    field=(
+                        f"{prefix}.overs"
+                        f"[{over_index}].deliveries"
+                    ),
+                    code="EMPTY_OVER",
                 )
 
-            if len(innings.overs) == 0:
-                errors.append(
-                    f"Innings {index}: at least one over is required."
+            for delivery_index, delivery in enumerate(
+                over.deliveries,
+                start=1,
+            ):
+
+                self._validate_delivery(
+                    delivery,
+                    prefix=prefix,
+                    over_index=over_index,
+                    delivery_index=delivery_index,
                 )
 
-        return errors
+    @staticmethod
+    def _validate_delivery(
+        delivery,
+        *,
+        prefix: str,
+        over_index: int,
+        delivery_index: int,
+    ) -> None:
+
+        field_prefix = (
+            f"{prefix}.overs"
+            f"[{over_index}].deliveries"
+            f"[{delivery_index}]"
+        )
+
+        # -----------------------------------------------------
+        # Delivery participants
+        # -----------------------------------------------------
+
+        if not delivery.batter.name:
+            raise ETLValidationError(
+                "Batter is required.",
+                field=f"{field_prefix}.batter",
+                code="MISSING_BATTER",
+            )
+
+        if not delivery.bowler.name:
+            raise ETLValidationError(
+                "Bowler is required.",
+                field=f"{field_prefix}.bowler",
+                code="MISSING_BOWLER",
+            )
+
+        if not delivery.non_striker.name:
+            raise ETLValidationError(
+                "Non-striker is required.",
+                field=f"{field_prefix}.non_striker",
+                code="MISSING_NON_STRIKER",
+            )
+
+        # -----------------------------------------------------
+        # Runs
+        # -----------------------------------------------------
+
+        if delivery.runs.batter < 0:
+            raise ETLValidationError(
+                "Batter runs cannot be negative.",
+                field=f"{field_prefix}.runs.batter",
+                code="NEGATIVE_RUNS",
+            )
+
+        if delivery.runs.total < 0:
+            raise ETLValidationError(
+                "Total runs cannot be negative.",
+                field=f"{field_prefix}.runs.total",
+                code="NEGATIVE_RUNS",
+            )
+
+        # -----------------------------------------------------
+        # Extras
+        # -----------------------------------------------------
+
+        extras = delivery.extras
+
+        if extras.wides < 0:
+            raise ETLValidationError(
+                "Wide runs cannot be negative.",
+                field=f"{field_prefix}.extras.wides",
+                code="NEGATIVE_EXTRAS",
+            )
+
+        if extras.noballs < 0:
+            raise ETLValidationError(
+                "No-ball runs cannot be negative.",
+                field=f"{field_prefix}.extras.noballs",
+                code="NEGATIVE_EXTRAS",
+            )
+
+        if extras.byes < 0:
+            raise ETLValidationError(
+                "Bye runs cannot be negative.",
+                field=f"{field_prefix}.extras.byes",
+                code="NEGATIVE_EXTRAS",
+            )
+
+        if extras.legbyes < 0:
+            raise ETLValidationError(
+                "Leg-bye runs cannot be negative.",
+                field=f"{field_prefix}.extras.legbyes",
+                code="NEGATIVE_EXTRAS",
+            )
+
+        if extras.penalty < 0:
+            raise ETLValidationError(
+                "Penalty runs cannot be negative.",
+                field=f"{field_prefix}.extras.penalty",
+                code="NEGATIVE_EXTRAS",
+            )

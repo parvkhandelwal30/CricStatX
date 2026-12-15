@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from datetime import date
 from typing import Any
 
@@ -28,22 +30,45 @@ from app.etl.parser.toss_parser import TossParser
 class InfoParser:
     """
     Parses the 'info' section of a Cricsheet match.
+
+    InfoParser is responsible only for converting the raw
+    Cricsheet match information into the internal Info DTO.
+
+    Nested sections are delegated to their dedicated parsers.
+
+    It does not perform validation, database lookups,
+    transformation into ORM models, or persistence.
     """
 
     def __init__(self) -> None:
-        self.event_parser = EventParser()
-        self.officials_parser = OfficialsParser()
-        self.outcome_parser = OutcomeParser()
-        self.registry_parser = RegistryParser()
-        self.toss_parser = TossParser()
-        self.player_of_match_parser = PlayerOfMatchParser()
+        self._event_parser = EventParser()
+        self._officials_parser = OfficialsParser()
+        self._outcome_parser = OutcomeParser()
+        self._registry_parser = RegistryParser()
+        self._toss_parser = TossParser()
+        self._player_of_match_parser = PlayerOfMatchParser()
 
     def parse(
         self,
         data: dict[str, Any],
     ) -> Info:
         """
-        Parse the match information section.
+        Parse the Cricsheet match information section.
+
+        Args:
+            data:
+                Raw Cricsheet 'info' dictionary.
+
+        Returns:
+            Parsed Info DTO.
+
+        Raises:
+            KeyError:
+                If a required match information field is missing.
+
+            ValueError:
+                If a match date cannot be converted from the
+                expected ISO date format.
         """
 
         return Info(
@@ -56,34 +81,44 @@ class InfoParser:
             ),
             teams=tuple(data[TEAMS]),
             event=(
-                self.event_parser.parse(data[EVENT])
+                self._event_parser.parse(
+                    data[EVENT],
+                )
                 if EVENT in data
                 else None
             ),
             venue=data.get(VENUE),
             city=data.get(CITY),
             officials=(
-                self.officials_parser.parse(data[OFFICIALS])
+                self._officials_parser.parse(
+                    data[OFFICIALS],
+                )
                 if OFFICIALS in data
                 else None
             ),
             registry=(
-                self.registry_parser.parse(data[REGISTRY])
+                self._registry_parser.parse(
+                    data[REGISTRY],
+                )
                 if REGISTRY in data
                 else None
             ),
             outcome=(
-                self.outcome_parser.parse(data[OUTCOME])
+                self._outcome_parser.parse(
+                    data[OUTCOME],
+                )
                 if OUTCOME in data
                 else None
             ),
             toss=(
-                self.toss_parser.parse(data[TOSS])
+                self._toss_parser.parse(
+                    data[TOSS],
+                )
                 if TOSS in data
                 else None
             ),
             player_of_match=(
-                self.player_of_match_parser.parse(
+                self._player_of_match_parser.parse(
                     {
                         PLAYER_OF_MATCH: data[PLAYER_OF_MATCH],
                     }

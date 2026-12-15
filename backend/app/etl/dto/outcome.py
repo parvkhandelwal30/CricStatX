@@ -18,3 +18,5 @@ class Outcome:
     wickets: int | None = None
 
     method: OutcomeMethod | None = None
+
+    eliminator: str | None = None
